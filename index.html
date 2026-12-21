@@ -249,8 +249,8 @@
     add(new THREE.BoxGeometry(.38,.09,.045),accent,0,2.23,.31);
     return root;
   }
-  const arenaOpponent=createArenaPlayer({z:-6.15,front:false,coatColor:0x283c59,hairColor:0x211b27,skinColor:0xd6a184,accentColor:0xc6a46b});
-  const arenaPlayer=createArenaPlayer({z:6.15,front:true,coatColor:0x292b35,hairColor:0x161820,skinColor:0xe0b08f,accentColor:0x8ea6c8});
+  const arenaOpponent=createArenaPlayer({z:-6.15,front:true,coatColor:0x283c59,hairColor:0x211b27,skinColor:0xd6a184,accentColor:0xc6a46b});
+  const arenaPlayer=createArenaPlayer({z:6.15,front:false,coatColor:0x292b35,hairColor:0x161820,skinColor:0xe0b08f,accentColor:0x8ea6c8});
   // Portrait thumbnails are no longer needed; the characters now live in the shared 3D arena.
   document.querySelectorAll('.avatar-stage').forEach(el=>el.style.display='none');
   function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
