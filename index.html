@@ -239,16 +239,14 @@
   function playSound(kind='move'){if(!soundOn)return;try{const ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const now=ctx.currentTime;const master=ctx.createGain();master.gain.setValueAtTime(.82,now);master.connect(ctx.destination);const thump=ctx.createOscillator(),tg=ctx.createGain();thump.type='sine';thump.frequency.setValueAtTime(kind==='capture'?105:kind==='check'?175:135,now);thump.frequency.exponentialRampToValueAtTime(48,now+.13);tg.gain.setValueAtTime(.0001,now);tg.gain.exponentialRampToValueAtTime(kind==='capture'?.78:.58,now+.008);tg.gain.exponentialRampToValueAtTime(.0001,now+.19);thump.connect(tg);tg.connect(master);thump.start(now);thump.stop(now+.2);const n=Math.floor(ctx.sampleRate*.16),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buf;filter.type='lowpass';filter.frequency.value=kind==='capture'?1800:1250;ng.gain.setValueAtTime(kind==='capture'?.48:.32,now);ng.gain.exponentialRampToValueAtTime(.0001,now+.12);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(now);const click=ctx.createOscillator(),cg=ctx.createGain();click.type='triangle';click.frequency.setValueAtTime(kind==='check'?740:kind==='capture'?520:620,now);cg.gain.setValueAtTime(.0001,now);cg.gain.exponentialRampToValueAtTime(.16,now+.003);cg.gain.exponentialRampToValueAtTime(.0001,now+.055);click.connect(cg);cg.connect(master);click.start(now);click.stop(now+.06);setTimeout(()=>ctx.close(),300);}catch(e){}}
   // Full-size anime-inspired seated opponents placed in the 3D arena, facing each other across the board.
   function createArenaPlayer({x,z,rotation,coatColor,hairColor,skinColor,accentColor,eyeColor=0x7b342f}){
-    const root=new THREE.Group();root.position.set(x,-.34,z);root.scale.setScalar(.72);root.rotation.y=rotation;scene.add(root);
+    // Seat the character directly on the stone bench. The bench itself is the only chair;
+    // do not create a second dark chair inside the character model.
+    const root=new THREE.Group();root.position.set(x,-.54,z);root.scale.setScalar(.72);root.rotation.y=rotation;scene.add(root);
     const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
     const coat=mat(coatColor),hair=mat(hairColor,.9),skin=mat(skinColor,.78),dark=mat(0x171b24,.86),accent=mat(accentColor,.38,.35),shoe=mat(0x171a20,.55);
     const add=(geo,m,x,y,zz,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,zz);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;root.add(o);return o;};
     const limb=(a,b,r1,r2,m)=>{const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),16),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;root.add(o);return o;};
-    // Chair with backrest and seat
-    add(new THREE.BoxGeometry(1.45,.16,1.05),dark,0,1.02,-.42);
-    add(new THREE.BoxGeometry(1.4,1.35,.14),dark,0,1.72,-.98);
-    for(const x of [-.58,.58]){add(new THREE.BoxGeometry(.12,1.05,.12),accent,x,.54,-.43);add(new THREE.BoxGeometry(.12,1.05,.12),accent,x,.54,.38);}
-    // Seated legs: thighs forward, lower legs down, shoes visible
+    // Natural seated pose: thighs rest on the bench and lower legs point down toward the floor.
     for(const x of [-.29,.29]){
       limb(new THREE.Vector3(x,.98,-.12),new THREE.Vector3(x,.82,1.08),.23,.19,coat);
       limb(new THREE.Vector3(x,.82,1.08),new THREE.Vector3(x,.18,1.12),.16,.13,coat);
