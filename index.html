@@ -281,8 +281,14 @@
     add(new THREE.BoxGeometry(.38,.09,.045),accent,0,2.23,.31);
     return root;
   }
-  const arenaOpponent=createArenaPlayer({x:6.35,z:0,rotation:-Math.PI/2,coatColor:0x283c59,hairColor:0x211b27,skinColor:0xd6a184,accentColor:0xc6a46b,eyeColor:0x405b83});
-  const arenaPlayer=createArenaPlayer({x:-6.35,z:0,rotation:Math.PI/2,coatColor:0x292b35,hairColor:0x161820,skinColor:0xe0b08f,accentColor:0x8ea6c8,eyeColor:0x7b342f});
+  // Rotate the complete chess-table set by a quarter turn so the two long benches
+  // sit at the near and far ends of the board in the player's viewing direction.
+  furnitureGroup.rotation.y=Math.PI/2;
+  boardGroup.rotation.y=Math.PI/2;
+  pieceGroup.rotation.y=Math.PI/2;
+  overlayGroup.rotation.y=Math.PI/2;
+  const arenaOpponent=createArenaPlayer({x:0,z:-6.35,rotation:0,coatColor:0x283c59,hairColor:0x211b27,skinColor:0xd6a184,accentColor:0xc6a46b,eyeColor:0x405b83});
+  const arenaPlayer=createArenaPlayer({x:0,z:6.35,rotation:Math.PI,coatColor:0x292b35,hairColor:0x161820,skinColor:0xe0b08f,accentColor:0x8ea6c8,eyeColor:0x7b342f});
   // Portrait thumbnails are no longer needed; the characters now live in the shared 3D arena.
   document.querySelectorAll('.avatar-stage').forEach(el=>el.style.display='none');
   function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
