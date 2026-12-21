@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Nexus Chess 3D</title>
+  <style>
+    :root{--bg:#090e1b;--panel:#111a2c;--panel2:#172238;--line:rgba(188,207,239,.13);--muted:#91a0ba;--text:#eff4ff;--gold:#e5bd73;--green:#59c49a;--red:#ff7777;--blue:#7ea8ff;--shadow:0 22px 70px rgba(0,0,0,.34)}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 60% -20%,#1c2d4c 0%,var(--bg) 58%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{min-height:100vh}.app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+    .sidebar{background:rgba(8,13,25,.76);border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:24px;backdrop-filter:blur(18px)}
+    .brand{display:flex;align-items:center;gap:11px;padding:4px 8px}.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#f0d49a,#a97939);display:grid;place-items:center;color:#17131a;font-size:22px;box-shadow:0 8px 26px #b8864544}.brand strong{font-size:14px;letter-spacing:.12em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:3px}
+    .nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:#6f7f9c;padding:0 12px 8px}.nav{display:grid;gap:6px}.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#aebbd1;text-align:left;font-size:13px;cursor:pointer}.nav button.active{background:linear-gradient(90deg,#21314c,#17243a);border-color:#3b5275;color:#fff}.nav button .ico{width:20px;text-align:center;font-size:16px}.sidebar-spacer{flex:1}.profile{border:1px solid var(--line);border-radius:15px;padding:13px;background:#111a2b}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#627da7,#243957);font-weight:800}.profile-row{display:flex;align-items:center;gap:10px}.profile strong{font-size:12px}.profile small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.profile-note{color:#8191ad;font-size:10px;line-height:1.55;margin:12px 0 0}
+    .main{padding:24px clamp(14px,2.2vw,34px) 34px;min-width:0;max-width:1600px;width:100%;margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;text-transform:uppercase}.page-title{font-size:clamp(22px,2.5vw,31px);font-weight:750;letter-spacing:-.04em;margin:5px 0 0}.top-actions{display:flex;align-items:center;gap:9px}.pill{border:1px solid var(--line);background:#10192a;color:#c6d3e9;border-radius:999px;padding:8px 12px;font-size:11px}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 12px #59c49a}
+    .game-grid{display:grid;grid-template-columns:minmax(360px, min(66vw,760px)) minmax(270px,340px);gap:19px;align-items:start;justify-content:center}.board-column{min-width:0}.player-strip{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#17243a,#111a2b);border:1px solid var(--line);padding:11px 14px;border-radius:14px;margin-bottom:11px}.player-info{display:flex;align-items:center;gap:10px;min-width:0}.piece-avatar{width:33px;height:33px;border-radius:10px;background:#273852;display:grid;place-items:center;font-size:20px}.player-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player-sub{font-size:10px;color:var(--muted);margin-top:3px}.clock{font-variant-numeric:tabular-nums;font-size:20px;font-weight:750;letter-spacing:.02em;background:#09111e;padding:7px 12px;border-radius:9px;border:1px solid #293a56;min-width:75px;text-align:center}.clock.active{border-color:#c59b57;color:#f4d18f;box-shadow:0 0 0 1px #c59b5730}.clock.low{color:#ff7777;border-color:#ff7777}
+    .board-shell{position:relative;width:100%;aspect-ratio:1/1;border-radius:18px;padding:10px;background:linear-gradient(145deg,#9d7745,#453321 34%,#1c2330 85%);box-shadow:var(--shadow),inset 0 1px 0 #ffffff50;overflow:hidden}.board-inner{width:100%;height:100%;position:relative;border-radius:10px;overflow:hidden;background:#111827}.board-inner canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}.board-glass{pointer-events:none;position:absolute;inset:0;border:1px solid #ffffff1c;border-radius:10px;box-shadow:inset 0 0 50px #0004}.board-label{position:absolute;left:14px;top:14px;z-index:2;background:#09111ccc;color:#d8e2f4;border:1px solid #ffffff20;border-radius:8px;padding:6px 9px;font-size:9px;letter-spacing:.15em;text-transform:uppercase;pointer-events:none}
+    .board-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:10px}.board-footer .turn{color:#d9e4f8}.action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.btn{border:1px solid var(--line);background:#152137;color:#dce6f7;border-radius:10px;padding:10px 13px;font-size:11px;font-weight:650;cursor:pointer;transition:.15s}.btn:hover{transform:translateY(-1px);border-color:#61799f;background:#1b2b45}.btn.primary{background:linear-gradient(135deg,#e4c486,#b88c51);border-color:#e4c486;color:#171a23}.btn.danger{color:#ff9c9c}.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}.side-panel{display:grid;gap:13px;min-width:0}.card{background:linear-gradient(145deg,rgba(21,32,52,.96),rgba(14,22,38,.96));border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 10px 30px #0002}.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}.card-title{font-size:12px;font-weight:750;letter-spacing:.02em}.card-kicker{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.14em}.field{display:grid;gap:6px;margin-bottom:12px}.field:last-child{margin-bottom:0}.field label{font-size:10px;color:#9dabc2}.select,.input{width:100%;background:#0b1423;border:1px solid #293a56;border-radius:9px;color:#e5edfc;padding:10px 11px;font-size:11px;outline:none}.select:focus,.input:focus{border-color:#8ba8d7}.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0a1322;padding:4px;border-radius:10px;margin-bottom:13px}.mode-switch button{border:0;border-radius:7px;background:transparent;color:#8e9db5;padding:8px 6px;font-size:10px;cursor:pointer}.mode-switch button.active{background:#263b5b;color:#fff}.time-options{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.time-options button{padding:8px 3px;border:1px solid #2a3a54;border-radius:8px;background:#0b1423;color:#aebbd1;font-size:10px;cursor:pointer}.time-options button.active{border-color:#d3ad70;color:#f2d7a3;background:#302719}.moves{height:180px;overflow:auto;border:1px solid #25344c;border-radius:10px;background:#0a1321;padding:7px}.move-row{display:grid;grid-template-columns:26px 1fr 1fr;gap:5px;padding:6px 7px;border-radius:6px;font-size:11px;font-variant-numeric:tabular-nums}.move-row:nth-child(even){background:#ffffff06}.move-no{color:#71819d}.move-cell{color:#d9e4f7}.move-cell.latest{color:#f0cb8a;font-weight:800}.empty-moves{color:#6f7e98;text-align:center;padding:35px 8px;font-size:11px}.status{font-size:11px;line-height:1.5;color:#c5d2e8;background:#0b1525;border:1px solid #293a56;border-radius:10px;padding:10px 11px;min-height:39px}.status.good{border-color:#3a866e;color:#a4e5c9}.status.warn{border-color:#a76d57;color:#ffcfb1}.mini-actions{display:flex;gap:7px}.mini-actions .btn{flex:1;padding:8px 5px;font-size:10px}.eval-wrap{display:flex;align-items:center;gap:9px}.evalbar{height:8px;flex:1;border-radius:20px;background:linear-gradient(90deg,#e9e7df 50%,#27354b 50%);overflow:hidden;position:relative}.evalfill{position:absolute;left:0;top:0;bottom:0;background:#e9e7df;border-radius:20px;width:50%;transition:width .3s}.eval-text{font-size:10px;color:#bdc9dd;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+    .modal-backdrop{position:fixed;inset:0;background:#020611bb;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.modal-backdrop.show{display:flex}.modal{width:min(390px,100%);background:#121d30;border:1px solid #53647f;border-radius:18px;padding:20px;box-shadow:0 30px 90px #0009}.modal h3{margin:0 0 6px;font-size:17px}.modal p{margin:0 0 17px;color:#a8b7cf;font-size:11px;line-height:1.5}.promotion-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.promotion-grid button{background:#1b2b44;border:1px solid #344965;border-radius:10px;padding:12px 4px;color:#fff;font-size:26px;cursor:pointer}.promotion-grid button:hover{border-color:#e1bd80}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#1c2d47;border:1px solid #526987;color:#e9f0fc;border-radius:10px;padding:10px 14px;font-size:11px;z-index:30;transition:.2s;max-width:90vw}.toast.show{opacity:1;transform:translate(-50%,0)}.footnote{margin-top:15px;color:#71819c;font-size:9px;line-height:1.55}.mobile-menu{display:none}
+    @media(max-width:1100px){.app{grid-template-columns:74px minmax(0,1fr)}.sidebar{padding:18px 9px;align-items:center}.brand{padding:0}.brand-copy,.nav-label,.nav button .nav-text,.profile .profile-copy,.profile-note{display:none}.nav{width:100%}.nav button{justify-content:center;padding:12px 5px}.nav button .ico{font-size:18px}.profile{padding:8px;border:0;background:transparent}.profile-row{justify-content:center}}
+    @media(max-width:790px){.main{padding:17px 12px 28px}.game-grid{grid-template-columns:minmax(0,1fr);max-width:620px;margin:auto}.side-panel{grid-template-columns:1fr 1fr}.side-panel .card:first-child{grid-column:1/-1}.moves{height:145px}.topbar{margin-bottom:15px}.top-actions .pill:nth-child(2){display:none}}
+    @media(max-width:480px){.app{grid-template-columns:1fr}.sidebar{display:none}.main{padding:14px 10px 24px}.page-title{font-size:22px}.topbar{align-items:flex-start}.pill{font-size:9px;padding:7px 9px}.game-grid{gap:12px}.board-shell{padding:6px;border-radius:13px}.player-strip{padding:9px 10px}.clock{font-size:17px;min-width:68px}.side-panel{grid-template-columns:1fr}.side-panel .card:first-child{grid-column:auto}.card{padding:13px}.board-footer{font-size:9px}.btn{padding:9px 11px}}
+  </style>
+  <script type="importmap">
+    {"imports":{
+      "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "chess.js":"https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js"
+    }}
+  </script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">♞</div><div class="brand-copy"><strong>NEXUS CHESS</strong><small>3D • PLAY • IMPROVE</small></div></div>
+    <div><div class="nav-label">Không gian chơi</div><nav class="nav">
+      <button class="active" type="button"><span class="ico">♟</span><span class="nav-text">Chơi cờ</span></button>
+      <button type="button" id="nav-analysis"><span class="ico">⌁</span><span class="nav-text">Phân tích ván</span></button>
+      <button type="button" id="nav-guide"><span class="ico">✦</span><span class="nav-text">Học khai cuộc</span></button>
+    </nav></div>
+    <div><div class="nav-label">Tài nguyên</div><nav class="nav">
+      <button type="button" id="nav-pgn"><span class="ico">⇩</span><span class="nav-text">Xuất PGN</span></button>
+      <button type="button" id="nav-shortcuts"><span class="ico">⌘</span><span class="nav-text">Phím tắt</span></button>
+    </nav></div>
+    <div class="sidebar-spacer"></div>
+    <div class="profile"><div class="profile-row"><div class="avatar">N</div><div class="profile-copy"><strong>Người chơi</strong><small>Chế độ khách · cục bộ</small></div></div><p class="profile-note">Ván đấu được lưu trong phiên trình duyệt hiện tại. Chưa có tài khoản hoặc xếp hạng trực tuyến.</p></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">Phòng đấu ảo · 3D arena</div><h1 class="page-title">Bàn cờ của bạn</h1></div><div class="top-actions"><span class="pill"><span class="live-dot"></span>Hệ thống sẵn sàng</span><span class="pill">♙ 64 ô · luật chuẩn</span></div></header>
+    <section class="game-grid">
+      <div class="board-column">
+        <div class="player-strip"><div class="player-info"><div class="piece-avatar">♚</div><div><div class="player-name" id="opponent-name">AI · Magnus style</div><div class="player-sub" id="opponent-sub">Đối thủ máy · cấp độ Club</div></div></div><div class="clock" id="black-clock">10:00</div></div>
+        <div class="board-shell"><div class="board-inner" id="board3d"><div class="board-label">Nexus board · 3D</div><div class="board-glass"></div></div></div>
+        <div class="board-footer"><span class="turn" id="turn-label">Trắng đi trước</span><span>Chạm quân → chọn ô đích · Kéo để xoay bàn</span></div>
+        <div class="player-strip" style="margin-top:11px;margin-bottom:0"><div class="player-info"><div class="piece-avatar">♔</div><div><div class="player-name">Bạn · White</div><div class="player-sub">Người chơi · cục bộ</div></div></div><div class="clock active" id="white-clock">10:00</div></div>
+        <div class="action-row"><button class="btn primary" id="new-game">＋ Ván mới</button><button class="btn" id="undo">↶ Hoàn tác</button><button class="btn" id="flip">⇅ Lật bàn</button><button class="btn" id="hint">✧ Gợi ý</button><button class="btn danger" id="resign">Đầu hàng</button></div>
+        <div class="board-footer"><span id="last-move">Nước đi cuối: —</span><span id="move-count">0 ply</span></div>
+      </div>
+      <aside class="side-panel">
+        <section class="card">
+          <div class="card-head"><span class="card-title">Thiết lập ván đấu</span><span class="card-kicker">LOCAL MATCH</span></div>
+          <div class="mode-switch"><button class="active" id="mode-ai">Đấu AI</button><button id="mode-local">2 người</button></div>
+          <div class="field"><label for="ai-profile">Phong cách đối thủ AI</label><select class="select" id="ai-profile">
+            <option value="carlsen">Magnus Carlsen · thực dụng</option><option value="kasparov">Garry Kasparov · tấn công</option><option value="tal">Mikhail Tal · chiến thuật</option><option value="karpov">Anatoly Karpov · vị trí</option><option value="fischer">Bobby Fischer · chính xác</option><option value="capablanca">José Capablanca · tàn cuộc</option><option value="polgar">Judit Polgár · chủ động</option>
+          </select></div>
+          <div class="field"><label for="difficulty">Sức mạnh tìm kiếm</label><select class="select" id="difficulty"><option value="1">Thư giãn · nhanh</option><option value="2" selected>Club · cân bằng</option><option value="3">Master · sâu hơn</option></select></div>
+          <div class="field"><label>Thời gian mỗi bên</label><div class="time-options"><button data-time="180+2">3+2</button><button data-time="300+0">5+0</button><button class="active" data-time="600+0">10+0</button><button data-time="900+10">15+10</button></div></div>
+          <div class="field"><label for="board-theme">Chất liệu bàn cờ</label><select class="select" id="board-theme"><option value="classic">Gỗ cổ điển</option><option value="emerald">Ngọc lục bảo</option><option value="midnight">Đêm xanh</option></select></div>
+          <div class="mini-actions"><button class="btn" id="sound-toggle">♪ Âm thanh: bật</button><button class="btn" id="export-pgn">⇩ Tải PGN</button></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><span class="card-title">Trạng thái ván</span><span class="card-kicker" id="game-state-tag">READY</span></div>
+          <div class="status" id="game-status">Trắng đến lượt. Chọn một quân để xem nước đi hợp lệ.</div>
+          <div style="height:14px"></div><div class="card-head" style="margin-bottom:8px"><span class="card-title">Ước lượng thế trận</span><span class="card-kicker">HEURISTIC</span></div>
+          <div class="eval-wrap"><div class="evalbar"><div class="evalfill" id="eval-fill"></div></div><span class="eval-text" id="eval-text">0.0</span></div>
+          <p class="footnote">Đánh giá dùng bộ tìm kiếm chiến thuật tích hợp ở mức cơ bản; không phải điểm số từ Stockfish.</p>
+        </section>
+        <section class="card">
+          <div class="card-head"><span class="card-title">Biên bản nước đi</span><span class="card-kicker" id="opening-label">STANDARD</span></div>
+          <div class="moves" id="move-list"><div class="empty-moves">Ván đấu chưa bắt đầu.</div></div>
+          <div class="mini-actions" style="margin-top:9px"><button class="btn" id="copy-pgn">Sao chép PGN</button><button class="btn" id="clear-game">Ván mới</button></div>
+        </section>
+      </aside>
+    </section>
+    <p class="footnote">Nexus Chess 3D là bản chơi cục bộ trong trình duyệt. Tài khoản, ghép trận online, Elo, chat, giải đấu, lưu cloud và phân tích engine chuyên sâu cần backend/dịch vụ riêng.</p>
+  </main>
+</div>
+<div class="modal-backdrop" id="promotion-modal"><div class="modal"><h3>Chọn quân phong cấp</h3><p>Tốt đã đến hàng cuối. Chọn quân bạn muốn phong cấp.</p><div class="promotion-grid" id="promotion-choices"></div></div></div>
+<div class="modal-backdrop" id="guide-modal"><div class="modal"><h3>Hướng dẫn nhanh</h3><p>Chạm hoặc nhấp quân của bạn để hiện các ô đi hợp lệ. Chạm ô được đánh dấu để đi. Kéo nền bàn cờ để xoay góc nhìn, cuộn để phóng to/thu nhỏ. Nước đi tuân thủ luật cờ vua: nhập thành, bắt tốt qua đường, phong cấp, chiếu và chiếu hết.</p><div class="mini-actions"><button class="btn primary" id="guide-close">Đã hiểu</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { Chess } from 'chess.js';
+
+  const $ = id => document.getElementById(id);
+  const game = new Chess();
+  const boardHost = $('board3d');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x101827);
+  const camera = new THREE.PerspectiveCamera(36, 1, .1, 100);
+  camera.position.set(0, 10.8, 10.8);
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  boardHost.appendChild(renderer.domElement);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0,0,0); controls.enableDamping = true; controls.dampingFactor=.07;
+  controls.minDistance=8.2; controls.maxDistance=17; controls.maxPolarAngle=Math.PI*.47; controls.minPolarAngle=.35;
+  const hemi = new THREE.HemisphereLight(0xe6efff,0x342719,2.05); scene.add(hemi);
+  const keyLight = new THREE.DirectionalLight(0xffe8c8,3.0); keyLight.position.set(-4,9,6); keyLight.castShadow=true; keyLight.shadow.mapSize.set(1024,1024); scene.add(keyLight);
+  const fillLight = new THREE.DirectionalLight(0x8bb5ff,1.1); fillLight.position.set(6,5,-7); scene.add(fillLight);
+  const boardGroup = new THREE.Group(); scene.add(boardGroup);
+  const pieceGroup = new THREE.Group(); scene.add(pieceGroup);
+  const overlayGroup = new THREE.Group(); scene.add(overlayGroup);
+  const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2();
+  const squareMeshes=[]; const squareMap=new Map();
+  let selectedSquare=null, legalTargets=[], lastMove=null, flipped=false, mode='ai', humanColor='w';
+  let aiThinking=false, gameFinished=false, soundOn=true, chosenTime=600, increment=0, whiteTime=600, blackTime=600, activeClock='w', clockStarted=false, clockTimer=null, pendingPromotion=null;
+  let historyClock=[];
+  const styleProfiles={
+    carlsen:{name:'Magnus Carlsen',tag:'thực dụng · chuyển hóa ưu thế',space:1.08,aggression:1.03,king:1.22,endgame:1.48,development:1.0,material:1.15,mobility:1.08},
+    kasparov:{name:'Garry Kasparov',tag:'tấn công · chủ động',space:1.22,aggression:1.45,king:.88,endgame:.95,development:1.22,material:1.05,mobility:1.2},
+    tal:{name:'Mikhail Tal',tag:'chiến thuật · mạo hiểm',space:1.16,aggression:1.62,king:.72,endgame:.92,development:1.18,material:.95,mobility:1.18},
+    karpov:{name:'Anatoly Karpov',tag:'vị trí · kiểm soát',space:1.45,aggression:.92,king:1.35,endgame:1.2,development:1.12,material:1.12,mobility:1.12},
+    fischer:{name:'Bobby Fischer',tag:'nguyên tắc · chính xác',space:1.28,aggression:1.08,king:1.12,endgame:1.16,development:1.2,material:1.2,mobility:1.12},
+    capablanca:{name:'José Capablanca',tag:'đơn giản hóa · tàn cuộc',space:1.12,aggression:.9,king:1.2,endgame:1.55,development:1.05,material:1.13,mobility:1.02},
+    polgar:{name:'Judit Polgár',tag:'chủ động · tấn công',space:1.18,aggression:1.48,king:.9,endgame:1.0,development:1.18,material:1.03,mobility:1.23}
+  };
+  const pieceValues={p:100,n:320,b:335,r:500,q:900,k:20000};
+  const themeMap={classic:{light:0xe8d7b5,dark:0x876142,edge:0x59412a},emerald:{light:0xc5d6bb,dark:0x3f705d,edge:0x244737},midnight:{light:0x9eafc4,dark:0x344a69,edge:0x1b2b42}};
+  let currentTheme='classic';
+
+  function squarePosition(square){const f=square.charCodeAt(0)-97, r=Number(square[1]); return {x:f-3.5,z:4.5-r};}
+  function makeBoard(){
+    const t=themeMap[currentTheme];
+    const base=new THREE.Mesh(new THREE.BoxGeometry(8.45,.34,8.45),new THREE.MeshStandardMaterial({color:t.edge,metalness:.42,roughness:.36}));base.position.y=-.2;base.receiveShadow=true;base.castShadow=true;boardGroup.add(base);
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(8.22,.11,8.22),new THREE.MeshStandardMaterial({color:0xb38a53,metalness:.55,roughness:.28}));frame.position.y=-.015;boardGroup.add(frame);
+    for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+      const sq='abcdefgh'[f]+(8-r), light=(r+f)%2===0;
+      const mat=new THREE.MeshStandardMaterial({color:light?t.light:t.dark,roughness:.52,metalness:.06});
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(.99,.10,.99),mat);mesh.position.set(f-3.5,.045,r-3.5);mesh.receiveShadow=true;mesh.userData.square=sq;boardGroup.add(mesh);squareMeshes.push(mesh);squareMap.set(sq,mesh);
+    }
+  }
+  makeBoard();
+  const ivory=new THREE.MeshStandardMaterial({color:0xf0e2c5,metalness:.22,roughness:.25});
+  const onyx=new THREE.MeshStandardMaterial({color:0x26364f,metalness:.62,roughness:.22});
+  const gold=new THREE.MeshStandardMaterial({color:0xc69a5a,metalness:.78,roughness:.24});
+  const darkGold=new THREE.MeshStandardMaterial({color:0x657c9b,metalness:.75,roughness:.25});
+  const lathe=(pts,mat)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),32),mat);
+  function addCylinder(g,radTop,radBottom,h,y,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(radTop,radBottom,h,32),mat);m.position.y=y;g.add(m);m.castShadow=true;return m;}
+  function addSphere(g,r,x,y,z,mat,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat);m.position.set(x,y,z);if(scale)m.scale.set(...scale);g.add(m);m.castShadow=true;return m;}
+  function basePiece(g,mat){g.add(lathe([[0,0],[.29,0],[.33,.05],[.31,.09],[.24,.13],[.22,.18],[.17,.21]],mat));addCylinder(g,.15,.18,.10,.24,mat);}
+  function buildPiece(type,color){
+    const mat=color==='w'?ivory:onyx, trim=color==='w'?gold:darkGold, g=new THREE.Group();basePiece(g,mat);
+    if(type==='p'){
+      g.add(lathe([[.12,.28],[.105,.34],[.08,.41],[.11,.48],[.16,.53],[.13,.58],[.07,.62],[0,.64]],mat));
+      addSphere(g,.105,0,.66,0,trim,[1,1,1]);
+    }else if(type==='r'){
+      g.add(lathe([[.16,.29],[.18,.34],[.16,.38],[.16,.74],[.21,.78],[.21,.84],[.15,.86],[0,.86]],mat));
+      addCylinder(g,.22,.22,.08,.88,trim);
+      for(let a=0;a<4;a++){const b=new THREE.Mesh(new THREE.BoxGeometry(.11,.13,.12),trim);const angle=a*Math.PI/2;b.position.set(Math.cos(angle)*.145,.97,Math.sin(angle)*.145);g.add(b);b.castShadow=true;}
+    }else if(type==='n'){
+      addCylinder(g,.16,.18,.22,.37,mat);
+      const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.16,.42,20),mat);neck.position.set(0,.61,-.015);neck.rotation.z=-.28;g.add(neck);neck.castShadow=true;
+      const head=addSphere(g,.18,.02,.82,-.045,mat,[.78,1.15,.82]);head.rotation.z=-.18;
+      const muzzle=addSphere(g,.105,.105,.78,.075,mat,[1,.66,.72]);
+      const ear=new THREE.Mesh(new THREE.ConeGeometry(.07,.19,12),trim);ear.position.set(-.035,1.01,-.1);ear.rotation.z=-.22;g.add(ear);
+      addSphere(g,.025,.11,.86,-.103,trim);
+    }else if(type==='b'){
+      g.add(lathe([[.14,.29],[.18,.36],[.13,.43],[.105,.58],[.075,.72],[.11,.77],[.09,.83],[0,.85]],mat));
+      addSphere(g,.105,0,.88,0,trim,[.78,1.2,.78]);
+      const slash=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,8,24),trim);slash.position.set(0,.89,.015);slash.rotation.set(Math.PI/2,.7,.5);g.add(slash);
+    }else if(type==='q'){
+      g.add(lathe([[.15,.29],[.19,.37],[.13,.44],[.11,.61],[.17,.72],[.2,.76],[.17,.8],[0,.8]],mat));
+      addSphere(g,.17,0,.84,0,trim,[1,.62,1]);
+      for(let a=0;a<6;a++){const ang=a*Math.PI/3;const spike=new THREE.Mesh(new THREE.ConeGeometry(.055,.22,12),trim);spike.position.set(Math.cos(ang)*.14,1.00,Math.sin(ang)*.14);g.add(spike);spike.castShadow=true;}
+      addSphere(g,.055,0,1.12,0,trim);
+    }else if(type==='k'){
+      g.add(lathe([[.15,.29],[.19,.37],[.13,.45],[.12,.66],[.16,.73],[.14,.78],[0,.8]],mat));
+      addCylinder(g,.075,.085,.3,.91,trim);addCylinder(g,.18,.18,.07,.94,trim);
+      const crossV=new THREE.Mesh(new THREE.BoxGeometry(.075,.31,.075),trim);crossV.position.y=1.17;g.add(crossV);
+      const crossH=new THREE.Mesh(new THREE.BoxGeometry(.25,.065,.075),trim);crossH.position.y=1.19;g.add(crossH);
+    }
+    g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return g;
+  }
+  function clearGroup(group){while(group.children.length){const o=group.children[0];group.remove(o);o.traverse(node=>{if(node.geometry)node.geometry.dispose();});}}
+  function addHighlight(square,occupied=false,selected=false){const {x,z}=squarePosition(square);if(selected){const m=new THREE.Mesh(new THREE.PlaneGeometry(.92,.92),new THREE.MeshBasicMaterial({color:0xf4cc69,transparent:true,opacity:.46,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.105,z);overlayGroup.add(m);}else if(occupied){const m=new THREE.Mesh(new THREE.RingGeometry(.31,.39,40),new THREE.MeshBasicMaterial({color:0x65d3a3,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.115,z);overlayGroup.add(m);}else{const m=new THREE.Mesh(new THREE.CircleGeometry(.13,24),new THREE.MeshBasicMaterial({color:0x2e8f69,transparent:true,opacity:.78,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.112,z);overlayGroup.add(m);}}
+  function refreshBoard(){
+    clearGroup(pieceGroup);clearGroup(overlayGroup);
+    const board=game.board();
+    for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=board[r][f];if(!p)continue;const sq='abcdefgh'[f]+(8-r);const pos=squarePosition(sq);const model=buildPiece(p.type,p.color);model.position.set(pos.x,.105,pos.z);model.userData.square=sq;pieceGroup.add(model);}
+    if(selectedSquare){addHighlight(selectedSquare,false,true);for(const to of legalTargets){const occupant=game.get(to);addHighlight(to,!!occupant,false);}}
+    if(lastMove){for(const sq of [lastMove.from,lastMove.to]){const {x,z}=squarePosition(sq);const h=new THREE.Mesh(new THREE.PlaneGeometry(.96,.96),new THREE.MeshBasicMaterial({color:0x79a9e8,transparent:true,opacity:.16,depthWrite:false}));h.rotation.x=-Math.PI/2;h.position.set(x,.108,z);overlayGroup.add(h);}}
+  }
+  function resize(){const w=boardHost.clientWidth,h=boardHost.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(boardHost);resize();
+  function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
+
+  function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2300);}
+  function playSound(kind='move'){if(!soundOn)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.type='sine';osc.frequency.value=kind==='capture'?220:kind==='check'?640:420;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.09,ctx.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.14);osc.start();osc.stop(ctx.currentTime+.15);osc.onended=()=>ctx.close();}catch(e){}}
+  function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+  function renderClocks(){ $('white-clock').textContent=fmtTime(whiteTime);$('black-clock').textContent=fmtTime(blackTime);$('white-clock').classList.toggle('active',clockStarted&&activeClock==='w'&&!gameFinished);$('black-clock').classList.toggle('active',clockStarted&&activeClock==='b'&&!gameFinished);$('white-clock').classList.toggle('low',whiteTime<=20);$('black-clock').classList.toggle('low',blackTime<=20); }
+  function stopClock(){if(clockTimer){clearInterval(clockTimer);clockTimer=null;}}
+  function startClock(){if(clockTimer)return;clockStarted=true;clockTimer=setInterval(()=>{if(gameFinished||!clockStarted)return;if(activeClock==='w')whiteTime--;else blackTime--;renderClocks();if(whiteTime<=0||blackTime<=0){gameFinished=true;stopClock();$('game-status').textContent=(whiteTime<=0?'Hết giờ — Đen thắng.':'Hết giờ — Trắng thắng.');$('game-status').className='status warn';$('game-state-tag').textContent='TIME';}},1000);}
+  function positionLabel(){if(game.isCheckmate())return 'Chiếu hết';if(game.isStalemate())return 'Hòa do hết nước đi';if(game.isThreefoldRepetition())return 'Hòa do lặp lại thế cờ';if(game.isInsufficientMaterial())return 'Hòa do thiếu quân';if(game.isDraw())return 'Ván hòa';if(game.isCheck())return 'Đang bị chiếu';return game.turn()==='w'?'Trắng đến lượt':'Đen đến lượt';}
+  function updateStatus(){
+    const status=$('game-status');const tag=$('game-state-tag');let msg=positionLabel();
+    if(game.isCheckmate()){gameFinished=true;stopClock();msg='CHIẾU HẾT — '+(game.turn()==='w'?'Đen':'Trắng')+' thắng.';status.className='status warn';tag.textContent='MATE';playSound('check');}
+    else if(game.isDraw()){gameFinished=true;stopClock();status.className='status';tag.textContent='DRAW';}
+    else if(game.isCheck()){status.className='status warn';tag.textContent='CHECK';playSound('check');}
+    else{status.className='status';tag.textContent=gameFinished?'FINISHED':'PLAYING';}
+    if(!gameFinished&&!game.isCheck())msg=game.turn()==='w'?'Trắng đến lượt.':'Đen đến lượt.';
+    if(aiThinking)msg='AI đang tính toán nước đi…';
+    status.textContent=msg;
+    $('turn-label').textContent=positionLabel();$('move-count').textContent=game.history().length+' ply';
+    const history=game.history({verbose:true});lastMove=history.length?history[history.length-1]:null;
+    $('last-move').textContent=lastMove?'Nước đi cuối: '+lastMove.san+' ('+lastMove.from+' → '+lastMove.to+')':'Nước đi cuối: —';
+    renderMoveList();renderEval();renderClocks();
+  }
+  function renderMoveList(){const el=$('move-list');const hist=game.history();if(!hist.length){el.innerHTML='<div class="empty-moves">Ván đấu chưa bắt đầu.</div>';return;}let html='';for(let i=0;i<hist.length;i+=2){html+=`<div class="move-row"><span class="move-no">${Math.floor(i/2)+1}.</span><span class="move-cell ${i===hist.length-1?'latest':''}">${hist[i]||''}</span><span class="move-cell ${i+1===hist.length-1?'latest':''}">${hist[i+1]||''}</span></div>`;}el.innerHTML=html;el.scrollTop=el.scrollHeight;}
+  function evaluateWhite(g,profile){
+    const b=g.board();let score=0,nonPawns=0,phase=0;
+    for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(!p)continue;const sign=p.color==='w'?1:-1;const val=pieceValues[p.type]||0;if(p.type!=='k'&&p.type!=='p')nonPawns+=val;if(['q','r','b','n'].includes(p.type))phase+=p.type==='q'?4:p.type==='r'?2:1;
+      let positional=0;const center=3.5-(Math.abs(f-3.5)+Math.abs(r-3.5))/2;
+      if(p.type==='n')positional+=center*17*profile.space;
+      if(p.type==='b')positional+=center*10*profile.space;
+      if(p.type==='p'){const advance=p.color==='w'?6-r:r-1;positional+=advance*5;if(f>=2&&f<=5)positional+=3;}
+      if(p.type==='r'){if(r===(p.color==='w'?1:6))positional+=17; if(f===3||f===4)positional+=8;}
+      if(p.type==='q')positional+=center*3*profile.space;
+      if(p.type==='k'){const endgame=nonPawns<2500;positional+=endgame?center*13*profile.endgame:(Math.abs(f-3.5)*5*profile.king);if(!endgame&&((p.color==='w'&&r===7)||(p.color==='b'&&r===0)))positional+=12*profile.king;}
+      if((p.type==='n'||p.type==='b')&&((p.color==='w'&&r!==7)||(p.color==='b'&&r!==0)))positional+=7*profile.development;
+      score+=sign*(val+positional);
+    }
+    const mobility=g.moves().length*(g.turn()==='w'?1:-1)*1.5*profile.mobility;
+    return score+mobility;
+  }
+  function moveOrder(m){let s=0;if(m.captured)s+=10*(pieceValues[m.captured]||100)-(pieceValues[m.piece]||100)/10;if(m.promotion)s+=800;if(m.san&&m.san.includes('+'))s+=40;if(m.san&&m.san.includes('#'))s+=100000;return s;}
+  function negamax(g,depth,alpha,beta,ply,profile,state){
+    state.nodes++;if(g.isCheckmate())return -100000+ply;if(g.isDraw())return 0;
+    if(depth<=0||state.nodes>state.maxNodes){const ev=evaluateWhite(g,profile);return g.turn()==='w'?ev:-ev;}
+    const moves=g.moves({verbose:true});moves.sort((a,b)=>moveOrder(b)-moveOrder(a));let best=-Infinity;
+    for(const m of moves){g.move(m);const score=-negamax(g,depth-1,-beta,-alpha,ply+1,profile,state);g.undo();if(score>best)best=score;if(score>alpha)alpha=score;if(alpha>=beta)break;if(state.nodes>state.maxNodes)break;}
+    return best===-Infinity?0:best;
+  }
+  function findBestMove(g,profileKey,level){
+    const profile=styleProfiles[profileKey]||styleProfiles.carlsen;const depth=Number(level);const state={nodes:0,maxNodes:depth===1?900:depth===2?6500:18000};
+    const moves=g.moves({verbose:true});if(!moves.length)return null;moves.sort((a,b)=>moveOrder(b)-moveOrder(a));let best=[],bestScore=-Infinity;const alphaStart=-100001;
+    for(const m of moves){g.move(m);const score=-negamax(g,depth-1,-100001,-alphaStart,1,profile,state);g.undo();const noise=depth===1?(Math.random()-.5)*90:depth===2?(Math.random()-.5)*12:0;const adjusted=score+noise;if(adjusted>bestScore+0.01){bestScore=adjusted;best=[m];}else if(Math.abs(adjusted-bestScore)<.01)best.push(m);if(state.nodes>state.maxNodes)break;}
+    return {move:best[Math.floor(Math.random()*best.length)]||moves[0],score:bestScore,nodes:state.nodes};
+  }
+  function renderEval(){const key=$('ai-profile').value;const profile=styleProfiles[key];const white=evaluateWhite(game,profile)/100;const clipped=Math.max(-5,Math.min(5,white));const pct=50+clipped*9.5;$('eval-fill').style.width=pct+'%';$('eval-text').textContent=(white>0?'+':'')+white.toFixed(1);}
+  function saveClock(){historyClock.push({whiteTime,blackTime,activeClock,clockStarted});}
+  function doMove(from,to,promotion){
+    if(gameFinished||aiThinking)return false;
+    let move;try{move=game.move({from,to,...(promotion?{promotion}:{})});}catch(e){move=null;}
+    if(!move)return false;
+    saveClock();if(clockStarted){if(move.color==='w')whiteTime+=increment;else blackTime+=increment;}
+    activeClock=game.turn();clockStarted=true;startClock();selectedSquare=null;legalTargets=[];pendingPromotion=null;
+    lastMove=move;playSound(move.captured?'capture':'move');refreshBoard();updateStatus();
+    if(mode==='ai'&&!gameFinished&&game.turn()!==humanColor){window.setTimeout(makeAIMove,350);}
+    return true;
+  }
+  function tryHumanMove(from,to){
+    const candidates=game.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!candidates.length)return false;
+    const promo=candidates.some(m=>m.promotion);if(promo){pendingPromotion={from,to};showPromotion();return true;}
+    return doMove(from,to);
+  }
+  function showPromotion(){const color=game.turn();const glyphs=color==='w'?{q:'♕',r:'♖',b:'♗',n:'♘'}:{q:'♛',r:'♜',b:'♝',n:'♞'};const box=$('promotion-choices');box.innerHTML='';for(const p of ['q','r','b','n']){const btn=document.createElement('button');btn.textContent=glyphs[p];btn.title=({q:'Hậu',r:'Xe',b:'Tượng',n:'Mã'})[p];btn.addEventListener('click',()=>{$('promotion-modal').classList.remove('show');if(pendingPromotion)doMove(pendingPromotion.from,pendingPromotion.to,p);});box.appendChild(btn);}$('promotion-modal').classList.add('show');}
+  function selectSquare(sq){if(gameFinished||aiThinking||pendingPromotion)return;if(mode==='ai'&&game.turn()!==humanColor)return;const piece=game.get(sq);
+    if(selectedSquare){if(sq===selectedSquare){selectedSquare=null;legalTargets=[];refreshBoard();return;}if(legalTargets.includes(sq)){tryHumanMove(selectedSquare,sq);return;}if(piece&&piece.color===game.turn()){selectedSquare=sq;legalTargets=game.moves({square:sq,verbose:true}).map(m=>m.to);refreshBoard();return;}selectedSquare=null;legalTargets=[];refreshBoard();return;}
+    if(piece&&piece.color===game.turn()){selectedSquare=sq;legalTargets=game.moves({square:sq,verbose:true}).map(m=>m.to);refreshBoard();}
+  }
+  renderer.domElement.addEventListener('pointerup',e=>{if(e.button!==0)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(squareMeshes,false);if(hits.length){const sq=hits[0].object.userData.square;selectSquare(sq);}});
+  function makeAIMove(){if(mode!=='ai'||gameFinished||game.turn()===humanColor)return;aiThinking=true;updateStatus();$('opponent-sub').textContent='AI đang tìm phương án…';$('hint').disabled=true;const profileKey=$('ai-profile').value,level=$('difficulty').value;const result=findBestMove(game,profileKey,level);aiThinking=false;$('hint').disabled=false;$('opponent-sub').textContent='Đối thủ máy · '+styleProfiles[profileKey].tag;if(result&&result.move){const moved=doMove(result.move.from,result.move.to,result.move.promotion);if(moved)toast(styleProfiles[profileKey].name+' đã đi '+result.move.san);} }
+  function resetGame(){stopClock();game.reset();selectedSquare=null;legalTargets=[];pendingPromotion=null;lastMove=null;gameFinished=false;aiThinking=false;whiteTime=chosenTime;blackTime=chosenTime;activeClock='w';clockStarted=false;historyClock=[];$('promotion-modal').classList.remove('show');controls.reset();camera.position.set(0,10.8,flipped?-10.8:10.8);controls.target.set(0,0,0);controls.update();$('opponent-name').textContent=mode==='ai'?'AI · '+styleProfiles[$('ai-profile').value].name:'Người chơi · Đen';$('opponent-sub').textContent=mode==='ai'?'Đối thủ máy · '+styleProfiles[$('ai-profile').value].tag:'Đấu tại cùng thiết bị';$('game-status').className='status';refreshBoard();updateStatus();if(mode==='ai'&&humanColor==='b')window.setTimeout(makeAIMove,350);}
+  function undoMove(){if(!game.history().length||aiThinking)return;let n=mode==='ai'?Math.min(2,game.history().length):1;while(n--){game.undo();const snap=historyClock.pop();if(snap){whiteTime=snap.whiteTime;blackTime=snap.blackTime;activeClock=snap.activeClock;clockStarted=snap.clockStarted;}}gameFinished=false;pendingPromotion=null;selectedSquare=null;legalTargets=[];$('game-status').className='status';if(game.history().length===0)stopClock();refreshBoard();updateStatus();}
+  function pgnText(){const headers=`[Event "Nexus Chess 3D Local Match"]\n[Site "Local browser"]\n[Date "${new Date().toISOString().slice(0,10).replaceAll('-','.')}"]\n[White "Player"]\n[Black "${mode==='ai'?styleProfiles[$('ai-profile').value].name:'Player 2'}"]\n[Result "${game.isCheckmate()?(game.turn()==='w'?'0-1':'1-0'):game.isDraw()?'1/2-1/2':'*'}"]`;return headers+'\n\n'+(game.pgn()||'*');}
+  async function copyPGN(){try{await navigator.clipboard.writeText(pgnText());toast('Đã sao chép biên bản PGN.');}catch(e){toast('Trình duyệt chặn clipboard. Hãy dùng Tải PGN.');}}
+  function downloadPGN(){const blob=new Blob([pgnText()],{type:'application/x-chess-pgn'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nexus-chess-game.pgn';a.click();URL.revokeObjectURL(url);}
+  function showHint(){if(gameFinished||aiThinking)return;const best=findBestMove(game,$('ai-profile').value,Math.min(2,Number($('difficulty').value)));if(!best)return;selectedSquare=best.move.from;legalTargets=[best.move.to];refreshBoard();toast('Gợi ý: '+best.move.san+' · '+best.move.from+' → '+best.move.to);}
+  function setMode(next){mode=next;$('mode-ai').classList.toggle('active',mode==='ai');$('mode-local').classList.toggle('active',mode==='local');$('ai-profile').disabled=mode!=='ai';$('difficulty').disabled=mode!=='ai';resetGame();}
+  $('new-game').addEventListener('click',resetGame);$('clear-game').addEventListener('click',resetGame);$('undo').addEventListener('click',undoMove);$('flip').addEventListener('click',()=>{flipped=!flipped;const p=flipped?new THREE.Vector3(0,10.8,-10.8):new THREE.Vector3(0,10.8,10.8);camera.position.copy(p);controls.update();});$('hint').addEventListener('click',showHint);$('resign').addEventListener('click',()=>{if(gameFinished)return;gameFinished=true;stopClock();$('game-status').textContent=mode==='ai'?'Bạn đã đầu hàng — AI thắng.':'Người chơi hiện tại đã đầu hàng.';$('game-status').className='status warn';$('game-state-tag').textContent='RESIGNED';toast('Ván đấu đã kết thúc.');});
+  $('mode-ai').addEventListener('click',()=>setMode('ai'));$('mode-local').addEventListener('click',()=>setMode('local'));
+  $('ai-profile').addEventListener('change',()=>{const p=styleProfiles[$('ai-profile').value];$('opponent-name').textContent='AI · '+p.name;$('opponent-sub').textContent='Đối thủ máy · '+p.tag;renderEval();});$('difficulty').addEventListener('change',()=>{$('opponent-sub').textContent='Đối thủ máy · '+styleProfiles[$('ai-profile').value].tag;});
+  document.querySelectorAll('[data-time]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-time]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const [t,inc]=btn.dataset.time.split('+').map(Number);chosenTime=t;increment=inc;resetGame();}));
+  $('board-theme').addEventListener('change',e=>{currentTheme=e.target.value;clearGroup(boardGroup);squareMeshes.length=0;squareMap.clear();makeBoard();refreshBoard();});
+  $('sound-toggle').addEventListener('click',()=>{soundOn=!soundOn;$('sound-toggle').textContent='♪ Âm thanh: '+(soundOn?'bật':'tắt');});$('export-pgn').addEventListener('click',downloadPGN);$('nav-pgn').addEventListener('click',downloadPGN);$('copy-pgn').addEventListener('click',copyPGN);
+  $('nav-analysis').addEventListener('click',()=>toast('Bản phân tích nâng cao bằng engine chưa được kết nối.'));$('nav-guide').addEventListener('click',()=>$('guide-modal').classList.add('show'));$('guide-close').addEventListener('click',()=>$('guide-modal').classList.remove('show'));$('nav-shortcuts').addEventListener('click',()=>toast('Phím tắt: U hoàn tác · F lật bàn · H gợi ý · N ván mới.'));
+  window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(k==='u')undoMove();if(k==='f')$('flip').click();if(k==='h')showHint();if(k==='n')resetGame();});
+  $('opponent-name').textContent='AI · '+styleProfiles[$('ai-profile').value].name;
+  refreshBoard();updateStatus();renderClocks();
+</script>
+</body>
+</html>
