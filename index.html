@@ -218,7 +218,7 @@
   function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2300);}
   function playSound(kind='move'){if(!soundOn)return;try{const ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const now=ctx.currentTime;const master=ctx.createGain();master.gain.setValueAtTime(.82,now);master.connect(ctx.destination);const thump=ctx.createOscillator(),tg=ctx.createGain();thump.type='sine';thump.frequency.setValueAtTime(kind==='capture'?105:kind==='check'?175:135,now);thump.frequency.exponentialRampToValueAtTime(48,now+.13);tg.gain.setValueAtTime(.0001,now);tg.gain.exponentialRampToValueAtTime(kind==='capture'?.78:.58,now+.008);tg.gain.exponentialRampToValueAtTime(.0001,now+.19);thump.connect(tg);tg.connect(master);thump.start(now);thump.stop(now+.2);const n=Math.floor(ctx.sampleRate*.16),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buf;filter.type='lowpass';filter.frequency.value=kind==='capture'?1800:1250;ng.gain.setValueAtTime(kind==='capture'?.48:.32,now);ng.gain.exponentialRampToValueAtTime(.0001,now+.12);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(now);const click=ctx.createOscillator(),cg=ctx.createGain();click.type='triangle';click.frequency.setValueAtTime(kind==='check'?740:kind==='capture'?520:620,now);cg.gain.setValueAtTime(.0001,now);cg.gain.exponentialRampToValueAtTime(.16,now+.003);cg.gain.exponentialRampToValueAtTime(.0001,now+.055);click.connect(cg);cg.connect(master);click.start(now);click.stop(now+.06);setTimeout(()=>ctx.close(),300);}catch(e){}}
   // Full-size anime-inspired seated opponents placed in the 3D arena, facing each other across the board.
-  function createArenaPlayer({x,z,rotation,coatColor,hairColor,skinColor,accentColor}){
+  function createArenaPlayer({x,z,rotation,coatColor,hairColor,skinColor,accentColor,eyeColor=0x7b342f}){
     const root=new THREE.Group();root.position.set(x,-.34,z);root.scale.setScalar(.72);root.rotation.y=rotation;scene.add(root);
     const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
     const coat=mat(coatColor),hair=mat(hairColor,.9),skin=mat(skinColor,.78),dark=mat(0x171b24,.86),accent=mat(accentColor,.38,.35),shoe=mat(0x171a20,.55);
@@ -243,7 +243,7 @@
     for(let i=0;i<5;i++){const x=(i-2)*.13;const bang=add(new THREE.ConeGeometry(.105,.38,12),hair,x,2.91,.31,.8,1,.7);bang.rotation.z=(i-2)*-.16;}
     for(const x of [-.36,.36])add(new THREE.SphereGeometry(.13,16,12),hair,x,2.67,.0,.8,1.45,.85);
     // Face: eyes, brows, nose and subtle mouth on the front-facing side
-    const eye=mat(0x38232a,.35),white=mat(0xf4eee8,.3),iris=mat(front?0x7b342f:0x405b83,.25);
+    const eye=mat(0x38232a,.35),white=mat(0xf4eee8,.3),iris=mat(eyeColor,.25);
     for(const x of [-.145,.145]){
       add(new THREE.SphereGeometry(.075,16,12),white,x,2.84,.352,1,.72,.38);
       add(new THREE.SphereGeometry(.042,14,10),iris,x,2.84,.386,1,1,.55);
@@ -263,8 +263,8 @@
     add(new THREE.BoxGeometry(.38,.09,.045),accent,0,2.23,.31);
     return root;
   }
-  const arenaOpponent=createArenaPlayer({x:6.35,z:0,rotation:-Math.PI/2,coatColor:0x283c59,hairColor:0x211b27,skinColor:0xd6a184,accentColor:0xc6a46b});
-  const arenaPlayer=createArenaPlayer({x:-6.35,z:0,rotation:Math.PI/2,coatColor:0x292b35,hairColor:0x161820,skinColor:0xe0b08f,accentColor:0x8ea6c8});
+  const arenaOpponent=createArenaPlayer({x:6.35,z:0,rotation:-Math.PI/2,coatColor:0x283c59,hairColor:0x211b27,skinColor:0xd6a184,accentColor:0xc6a46b,eyeColor:0x405b83});
+  const arenaPlayer=createArenaPlayer({x:-6.35,z:0,rotation:Math.PI/2,coatColor:0x292b35,hairColor:0x161820,skinColor:0xe0b08f,accentColor:0x8ea6c8,eyeColor:0x7b342f});
   // Portrait thumbnails are no longer needed; the characters now live in the shared 3D arena.
   document.querySelectorAll('.avatar-stage').forEach(el=>el.style.display='none');
   function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
