@@ -147,14 +147,14 @@
     }
   }
   makeBoard();
-  const ivory=new THREE.MeshStandardMaterial({color:0xf0e2c5,metalness:.22,roughness:.25});
-  const onyx=new THREE.MeshStandardMaterial({color:0x26364f,metalness:.62,roughness:.22});
+  const ivory=new THREE.MeshPhysicalMaterial({color:0xf4e7ce,metalness:.28,roughness:.2,clearcoat:.72,clearcoatRoughness:.18});
+  const onyx=new THREE.MeshPhysicalMaterial({color:0x1c2a43,metalness:.72,roughness:.19,clearcoat:.85,clearcoatRoughness:.14});
   const gold=new THREE.MeshStandardMaterial({color:0xc69a5a,metalness:.78,roughness:.24});
   const darkGold=new THREE.MeshStandardMaterial({color:0x657c9b,metalness:.75,roughness:.25});
   const lathe=(pts,mat)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),32),mat);
   function addCylinder(g,radTop,radBottom,h,y,mat){const m=new THREE.Mesh(new THREE.CylinderGeometry(radTop,radBottom,h,32),mat);m.position.y=y;g.add(m);m.castShadow=true;return m;}
   function addSphere(g,r,x,y,z,mat,scale){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat);m.position.set(x,y,z);if(scale)m.scale.set(...scale);g.add(m);m.castShadow=true;return m;}
-  function basePiece(g,mat){g.add(lathe([[0,0],[.29,0],[.33,.05],[.31,.09],[.24,.13],[.22,.18],[.17,.21]],mat));addCylinder(g,.15,.18,.10,.24,mat);}
+  function basePiece(g,mat){g.add(lathe([[0,0],[.29,0],[.34,.035],[.345,.07],[.31,.105],[.25,.13],[.235,.17],[.22,.205],[.17,.23]],mat));addCylinder(g,.15,.18,.10,.255,mat);const rim=new THREE.Mesh(new THREE.TorusGeometry(.285,.018,10,40),gold);rim.rotation.x=Math.PI/2;rim.position.y=.075;g.add(rim);const foot=new THREE.Mesh(new THREE.TorusGeometry(.205,.012,8,36),darkGold);foot.rotation.x=Math.PI/2;foot.position.y=.205;g.add(foot);}
   function buildPiece(type,color){
     const mat=color==='w'?ivory:onyx, trim=color==='w'?gold:darkGold, g=new THREE.Group();basePiece(g,mat);
     if(type==='p'){
@@ -202,7 +202,7 @@
   function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
 
   function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2300);}
-  function playSound(kind='move'){if(!soundOn)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.type='sine';osc.frequency.value=kind==='capture'?220:kind==='check'?640:420;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.09,ctx.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.14);osc.start();osc.stop(ctx.currentTime+.15);osc.onended=()=>ctx.close();}catch(e){}}
+  function playSound(kind='move'){if(!soundOn)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const master=ctx.createGain();master.gain.value=1.35;master.connect(ctx.destination);const tones=kind==='capture'?[{f:185,d:.19,v:.24},{f:370,d:.12,v:.12}]:kind==='check'?[{f:660,d:.22,v:.22},{f:880,d:.18,v:.14}]:[{f:430,d:.16,v:.22},{f:860,d:.09,v:.08}];tones.forEach((t,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(master);osc.type=i?'triangle':'sine';osc.frequency.setValueAtTime(t.f,ctx.currentTime);gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(t.v,ctx.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+t.d);osc.start();osc.stop(ctx.currentTime+t.d+.01);});setTimeout(()=>ctx.close(),350);}catch(e){}}
   function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
   function renderClocks(){ $('white-clock').textContent=fmtTime(whiteTime);$('black-clock').textContent=fmtTime(blackTime);$('white-clock').classList.toggle('active',clockStarted&&activeClock==='w'&&!gameFinished);$('black-clock').classList.toggle('active',clockStarted&&activeClock==='b'&&!gameFinished);$('white-clock').classList.toggle('low',whiteTime<=20);$('black-clock').classList.toggle('low',blackTime<=20); }
   function stopClock(){if(clockTimer){clearInterval(clockTimer);clockTimer=null;}}
