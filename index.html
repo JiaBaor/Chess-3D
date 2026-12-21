@@ -99,7 +99,7 @@
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x101827);
   const camera = new THREE.PerspectiveCamera(36, 1, .1, 100);
-  camera.position.set(0, 10.8, 10.8);
+  camera.position.set(0, 14.2, 18.2);
   const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -109,8 +109,8 @@
   renderer.toneMappingExposure = 1.12;
   boardHost.appendChild(renderer.domElement);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0,0,0); controls.enableDamping = true; controls.dampingFactor=.07;
-  controls.minDistance=8.2; controls.maxDistance=17; controls.maxPolarAngle=Math.PI*.47; controls.minPolarAngle=.35;
+  controls.target.set(0,1.0,0); controls.enableDamping = true; controls.dampingFactor=.07;
+  controls.minDistance=10; controls.maxDistance=24; controls.maxPolarAngle=Math.PI*.49; controls.minPolarAngle=.28;
   const hemi = new THREE.HemisphereLight(0xe6efff,0x342719,2.05); scene.add(hemi);
   const keyLight = new THREE.DirectionalLight(0xffe8c8,3.0); keyLight.position.set(-4,9,6); keyLight.castShadow=true; keyLight.shadow.mapSize.set(1024,1024); scene.add(keyLight);
   const fillLight = new THREE.DirectionalLight(0x8bb5ff,1.1); fillLight.position.set(6,5,-7); scene.add(fillLight);
@@ -203,34 +203,56 @@
 
   function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2300);}
   function playSound(kind='move'){if(!soundOn)return;try{const ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const now=ctx.currentTime;const master=ctx.createGain();master.gain.setValueAtTime(.82,now);master.connect(ctx.destination);const thump=ctx.createOscillator(),tg=ctx.createGain();thump.type='sine';thump.frequency.setValueAtTime(kind==='capture'?105:kind==='check'?175:135,now);thump.frequency.exponentialRampToValueAtTime(48,now+.13);tg.gain.setValueAtTime(.0001,now);tg.gain.exponentialRampToValueAtTime(kind==='capture'?.78:.58,now+.008);tg.gain.exponentialRampToValueAtTime(.0001,now+.19);thump.connect(tg);tg.connect(master);thump.start(now);thump.stop(now+.2);const n=Math.floor(ctx.sampleRate*.16),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buf;filter.type='lowpass';filter.frequency.value=kind==='capture'?1800:1250;ng.gain.setValueAtTime(kind==='capture'?.48:.32,now);ng.gain.exponentialRampToValueAtTime(.0001,now+.12);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(now);const click=ctx.createOscillator(),cg=ctx.createGain();click.type='triangle';click.frequency.setValueAtTime(kind==='check'?740:kind==='capture'?520:620,now);cg.gain.setValueAtTime(.0001,now);cg.gain.exponentialRampToValueAtTime(.16,now+.003);cg.gain.exponentialRampToValueAtTime(.0001,now+.055);click.connect(cg);cg.connect(master);click.start(now);click.stop(now+.06);setTimeout(()=>ctx.close(),300);}catch(e){}}
-  // Lightweight stylized 3D seated players, rendered in compact portrait viewports.
-  function makeSeatedPlayer(host,variant='rival'){
-    const s=new THREE.Scene();s.background=new THREE.Color(0x17243a);
-    const cam=new THREE.PerspectiveCamera(32,1,.1,30);cam.position.set(0,1.65,5.9);cam.lookAt(0,1.05,0);
-    const r=new THREE.WebGLRenderer({antialias:true,alpha:false});r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.18;host.appendChild(r.domElement);
-    s.add(new THREE.HemisphereLight(0xdceaff,0x493421,2.1));const key=new THREE.DirectionalLight(0xffd8a0,3.1);key.position.set(-3,5,5);s.add(key);
-    const group=new THREE.Group();s.add(group);
-    const rival=variant==='rival',skin=new THREE.MeshStandardMaterial({color:rival?0xc88e69:0xe0ad88,roughness:.82}),coat=new THREE.MeshStandardMaterial({color:rival?0x243c5d:0x7c4936,roughness:.72}),hair=new THREE.MeshStandardMaterial({color:rival?0x171b27:0x3a241d,roughness:.88}),goldMat=new THREE.MeshStandardMaterial({color:0xc59b61,metalness:.45,roughness:.35}),wood=new THREE.MeshStandardMaterial({color:0x543a29,roughness:.55});
-    const mesh=(geo,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;group.add(m);return m;};
-    // Chair, seated torso, shoulders and head
-    mesh(new THREE.BoxGeometry(1.35,.16,.2),wood,0,.78,-.55);mesh(new THREE.BoxGeometry(.13,1.05,.16),wood,-.58,.32,-.55);mesh(new THREE.BoxGeometry(.13,1.05,.16),wood,.58,.32,-.55);
-    mesh(new THREE.CylinderGeometry(.48,.58,.82,24),coat,0,1.04,-.12,.98,1,.62);
-    mesh(new THREE.SphereGeometry(.36,24,20),skin,0,1.78,.02,.88,1.08,.82);
-    mesh(new THREE.SphereGeometry(.375,24,18),hair,0,1.99,-.005,1,.62,.9);
-    mesh(new THREE.SphereGeometry(.13,16,12),skin,0,1.68,.31,.85,.62,.65);
-    // Hair silhouette and neck
-    mesh(new THREE.CylinderGeometry(.13,.16,.22,16),skin,0,1.46,0);
-    if(rival){mesh(new THREE.SphereGeometry(.19,16,12),hair,-.29,1.84,-.03,.65,1.15,.9);mesh(new THREE.SphereGeometry(.18,16,12),hair,.28,1.86,-.03,.7,1.05,.9);}
-    else{mesh(new THREE.SphereGeometry(.2,16,12),hair,.28,1.85,-.02,.75,1,.9);}
-    // Forearms resting on the chess table
-    const armGeo=new THREE.CapsuleGeometry(.105,.56,4,10);const left=mesh(armGeo,coat,-.42,.88,.48,1,1,1);left.rotation.z=-.82;const right=mesh(armGeo,coat,.42,.88,.48,1,1,1);right.rotation.z=.82;
-    mesh(new THREE.BoxGeometry(2.3,.12,1.05),wood,0,.52,.8);
-    mesh(new THREE.BoxGeometry(2.3,.035,1.05),goldMat,0,.585,.8);
-    const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};resize();new ResizeObserver(resize).observe(host);
-    const draw=()=>r.render(s,cam);draw();return draw;
+  // Full-size anime-inspired seated opponents placed in the 3D arena, facing each other across the board.
+  function createArenaPlayer({z,front,coatColor,hairColor,skinColor,accentColor}){
+    const root=new THREE.Group();root.position.set(0,0,z);root.rotation.y=front?0:Math.PI;scene.add(root);
+    const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+    const coat=mat(coatColor),hair=mat(hairColor,.9),skin=mat(skinColor,.78),dark=mat(0x171b24,.86),accent=mat(accentColor,.38,.35),shoe=mat(0x171a20,.55);
+    const add=(geo,m,x,y,zz,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,zz);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;root.add(o);return o;};
+    const limb=(a,b,r1,r2,m)=>{const v=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),16),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;root.add(o);return o;};
+    // Chair with backrest and seat
+    add(new THREE.BoxGeometry(1.45,.16,1.05),dark,0,1.02,-.42);
+    add(new THREE.BoxGeometry(1.4,1.35,.14),dark,0,1.72,-.98);
+    for(const x of [-.58,.58]){add(new THREE.BoxGeometry(.12,1.05,.12),accent,x,.54,-.43);add(new THREE.BoxGeometry(.12,1.05,.12),accent,x,.54,.38);}
+    // Seated legs: thighs forward, lower legs down, shoes visible
+    for(const x of [-.29,.29]){
+      limb(new THREE.Vector3(x,.98,-.12),new THREE.Vector3(x,.82,1.08),.23,.19,coat);
+      limb(new THREE.Vector3(x,.82,1.08),new THREE.Vector3(x,.18,1.12),.16,.13,coat);
+      add(new THREE.BoxGeometry(.29,.16,.52),shoe,x,.12,1.31);
+    }
+    // Torso, neck and anime-style head
+    add(new THREE.CapsuleGeometry(.48,.72,8,18),coat,0,1.82,.02,1.05,1.0,.72);
+    add(new THREE.CylinderGeometry(.14,.16,.24,18),skin,0,2.37,.03);
+    add(new THREE.SphereGeometry(.39,32,24),skin,0,2.83,.03,.9,1.08,.82);
+    add(new THREE.SphereGeometry(.405,32,20),hair,0,3.04,-.005,1,.68,.9);
+    // Fringe and side locks
+    for(let i=0;i<5;i++){const x=(i-2)*.13;const bang=add(new THREE.ConeGeometry(.105,.38,12),hair,x,2.91,.31,.8,1,.7);bang.rotation.z=(i-2)*-.16;}
+    for(const x of [-.36,.36])add(new THREE.SphereGeometry(.13,16,12),hair,x,2.67,.0,.8,1.45,.85);
+    // Face: eyes, brows, nose and subtle mouth on the front-facing side
+    const eye=mat(0x38232a,.35),white=mat(0xf4eee8,.3),iris=mat(front?0x7b342f:0x405b83,.25);
+    for(const x of [-.145,.145]){
+      add(new THREE.SphereGeometry(.075,16,12),white,x,2.84,.352,1,.72,.38);
+      add(new THREE.SphereGeometry(.042,14,10),iris,x,2.84,.386,1,1,.55);
+      add(new THREE.SphereGeometry(.021,12,8),eye,x,2.84,.405);
+      const brow=add(new THREE.BoxGeometry(.14,.025,.025),hair,x,2.96,.35);brow.rotation.z=x<0?-.08:.08;
+    }
+    add(new THREE.SphereGeometry(.035,12,8),skin,0,2.73,.38,.8,.7,.55);
+    add(new THREE.BoxGeometry(.12,.018,.018),eye,0,2.65,.365);
+    // Arms bent forward, forearms and hands resting near the board edge
+    for(const side of [-1,1]){
+      const shoulder=new THREE.Vector3(side*.42,2.08,.0),elbow=new THREE.Vector3(side*.68,1.63,.53),wrist=new THREE.Vector3(side*.52,1.22,1.15);
+      limb(shoulder,elbow,.18,.14,coat);limb(elbow,wrist,.14,.105,coat);
+      add(new THREE.SphereGeometry(.105,16,12),skin,wrist.x, wrist.y,wrist.z,.9,.65,1.15);
+      for(let f=0;f<3;f++)add(new THREE.CapsuleGeometry(.025,.12,3,8),skin,wrist.x+side*(f-1)*.045,1.15,wrist.z+.09);
+    }
+    // Small collar detail
+    add(new THREE.BoxGeometry(.38,.09,.045),accent,0,2.23,.31);
+    return root;
   }
-  const drawRival=makeSeatedPlayer($('opponent-model'),'rival'),drawPlayer=makeSeatedPlayer($('player-model'),'player');
-  window.addEventListener('resize',()=>{drawRival();drawPlayer();});
+  const arenaOpponent=createArenaPlayer({z:-6.15,front:false,coatColor:0x283c59,hairColor:0x211b27,skinColor:0xd6a184,accentColor:0xc6a46b});
+  const arenaPlayer=createArenaPlayer({z:6.15,front:true,coatColor:0x292b35,hairColor:0x161820,skinColor:0xe0b08f,accentColor:0x8ea6c8});
+  // Portrait thumbnails are no longer needed; the characters now live in the shared 3D arena.
+  document.querySelectorAll('.avatar-stage').forEach(el=>el.style.display='none');
   function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
   function renderClocks(){ $('white-clock').textContent=fmtTime(whiteTime);$('black-clock').textContent=fmtTime(blackTime);$('white-clock').classList.toggle('active',clockStarted&&activeClock==='w'&&!gameFinished);$('black-clock').classList.toggle('active',clockStarted&&activeClock==='b'&&!gameFinished);$('white-clock').classList.toggle('low',whiteTime<=20);$('black-clock').classList.toggle('low',blackTime<=20); }
   function stopClock(){if(clockTimer){clearInterval(clockTimer);clockTimer=null;}}
@@ -305,14 +327,14 @@
   }
   renderer.domElement.addEventListener('pointerup',e=>{if(e.button!==0)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(squareMeshes,false);if(hits.length){const sq=hits[0].object.userData.square;selectSquare(sq);}});
   function makeAIMove(){if(mode!=='ai'||gameFinished||game.turn()===humanColor)return;aiThinking=true;updateStatus();$('opponent-sub').textContent='AI đang tìm phương án…';$('hint').disabled=true;const profileKey=$('ai-profile').value,level=$('difficulty').value;const result=findBestMove(game,profileKey,level);aiThinking=false;$('hint').disabled=false;$('opponent-sub').textContent='Đối thủ máy · '+styleProfiles[profileKey].tag;if(result&&result.move){const moved=doMove(result.move.from,result.move.to,result.move.promotion);if(moved)toast(styleProfiles[profileKey].name+' đã đi '+result.move.san);} }
-  function resetGame(){stopClock();game.reset();selectedSquare=null;legalTargets=[];pendingPromotion=null;lastMove=null;gameFinished=false;aiThinking=false;whiteTime=chosenTime;blackTime=chosenTime;activeClock='w';clockStarted=false;historyClock=[];$('promotion-modal').classList.remove('show');controls.reset();camera.position.set(0,10.8,flipped?-10.8:10.8);controls.target.set(0,0,0);controls.update();$('opponent-name').textContent=mode==='ai'?'AI · '+styleProfiles[$('ai-profile').value].name:'Người chơi · Đen';$('opponent-sub').textContent=mode==='ai'?'Đối thủ máy · '+styleProfiles[$('ai-profile').value].tag:'Đấu tại cùng thiết bị';$('game-status').className='status';refreshBoard();updateStatus();if(mode==='ai'&&humanColor==='b')window.setTimeout(makeAIMove,350);}
+  function resetGame(){stopClock();game.reset();selectedSquare=null;legalTargets=[];pendingPromotion=null;lastMove=null;gameFinished=false;aiThinking=false;whiteTime=chosenTime;blackTime=chosenTime;activeClock='w';clockStarted=false;historyClock=[];$('promotion-modal').classList.remove('show');controls.reset();camera.position.set(0,14.2,flipped?-18.2:18.2);controls.target.set(0,0,0);controls.update();$('opponent-name').textContent=mode==='ai'?'AI · '+styleProfiles[$('ai-profile').value].name:'Người chơi · Đen';$('opponent-sub').textContent=mode==='ai'?'Đối thủ máy · '+styleProfiles[$('ai-profile').value].tag:'Đấu tại cùng thiết bị';$('game-status').className='status';refreshBoard();updateStatus();if(mode==='ai'&&humanColor==='b')window.setTimeout(makeAIMove,350);}
   function undoMove(){if(!game.history().length||aiThinking)return;let n=mode==='ai'?Math.min(2,game.history().length):1;while(n--){game.undo();const snap=historyClock.pop();if(snap){whiteTime=snap.whiteTime;blackTime=snap.blackTime;activeClock=snap.activeClock;clockStarted=snap.clockStarted;}}gameFinished=false;pendingPromotion=null;selectedSquare=null;legalTargets=[];$('game-status').className='status';if(game.history().length===0)stopClock();refreshBoard();updateStatus();}
   function pgnText(){const headers=`[Event "Nexus Chess 3D Local Match"]\n[Site "Local browser"]\n[Date "${new Date().toISOString().slice(0,10).replaceAll('-','.')}"]\n[White "Player"]\n[Black "${mode==='ai'?styleProfiles[$('ai-profile').value].name:'Player 2'}"]\n[Result "${game.isCheckmate()?(game.turn()==='w'?'0-1':'1-0'):game.isDraw()?'1/2-1/2':'*'}"]`;return headers+'\n\n'+(game.pgn()||'*');}
   async function copyPGN(){try{await navigator.clipboard.writeText(pgnText());toast('Đã sao chép biên bản PGN.');}catch(e){toast('Trình duyệt chặn clipboard. Hãy dùng Tải PGN.');}}
   function downloadPGN(){const blob=new Blob([pgnText()],{type:'application/x-chess-pgn'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nexus-chess-game.pgn';a.click();URL.revokeObjectURL(url);}
   function showHint(){if(gameFinished||aiThinking)return;const best=findBestMove(game,$('ai-profile').value,Math.min(2,Number($('difficulty').value)));if(!best)return;selectedSquare=best.move.from;legalTargets=[best.move.to];refreshBoard();toast('Gợi ý: '+best.move.san+' · '+best.move.from+' → '+best.move.to);}
   function setMode(next){mode=next;$('mode-ai').classList.toggle('active',mode==='ai');$('mode-local').classList.toggle('active',mode==='local');$('ai-profile').disabled=mode!=='ai';$('difficulty').disabled=mode!=='ai';resetGame();}
-  $('new-game').addEventListener('click',resetGame);$('clear-game').addEventListener('click',resetGame);$('undo').addEventListener('click',undoMove);$('flip').addEventListener('click',()=>{flipped=!flipped;const p=flipped?new THREE.Vector3(0,10.8,-10.8):new THREE.Vector3(0,10.8,10.8);camera.position.copy(p);controls.update();});$('hint').addEventListener('click',showHint);$('resign').addEventListener('click',()=>{if(gameFinished)return;gameFinished=true;stopClock();$('game-status').textContent=mode==='ai'?'Bạn đã đầu hàng — AI thắng.':'Người chơi hiện tại đã đầu hàng.';$('game-status').className='status warn';$('game-state-tag').textContent='RESIGNED';toast('Ván đấu đã kết thúc.');});
+  $('new-game').addEventListener('click',resetGame);$('clear-game').addEventListener('click',resetGame);$('undo').addEventListener('click',undoMove);$('flip').addEventListener('click',()=>{flipped=!flipped;const p=flipped?new THREE.Vector3(0,14.2,-18.2):new THREE.Vector3(0,14.2,18.2);camera.position.copy(p);controls.update();});$('hint').addEventListener('click',showHint);$('resign').addEventListener('click',()=>{if(gameFinished)return;gameFinished=true;stopClock();$('game-status').textContent=mode==='ai'?'Bạn đã đầu hàng — AI thắng.':'Người chơi hiện tại đã đầu hàng.';$('game-status').className='status warn';$('game-state-tag').textContent='RESIGNED';toast('Ván đấu đã kết thúc.');});
   $('mode-ai').addEventListener('click',()=>setMode('ai'));$('mode-local').addEventListener('click',()=>setMode('local'));
   $('ai-profile').addEventListener('change',()=>{const p=styleProfiles[$('ai-profile').value];$('opponent-name').textContent='AI · '+p.name;$('opponent-sub').textContent='Đối thủ máy · '+p.tag;renderEval();});$('difficulty').addEventListener('change',()=>{$('opponent-sub').textContent='Đối thủ máy · '+styleProfiles[$('ai-profile').value].tag;});
   document.querySelectorAll('[data-time]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-time]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');const [t,inc]=btn.dataset.time.split('+').map(Number);chosenTime=t;increment=inc;resetGame();}));
