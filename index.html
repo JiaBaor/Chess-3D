@@ -116,53 +116,40 @@
   const fillLight = new THREE.DirectionalLight(0x8bb5ff,1.1); fillLight.position.set(6,5,-7); scene.add(fillLight);
   const boardGroup = new THREE.Group(); scene.add(boardGroup);
   const pieceGroup = new THREE.Group(); scene.add(pieceGroup);
-  // White terrazzo chess-table set inspired by the supplied stone table-and-bench reference.
+  // Sculpted white terrazzo chess-table set: rounded slab, curved pedestal and two backed stone benches.
   const furnitureGroup=new THREE.Group();scene.add(furnitureGroup);
-  const stone=new THREE.MeshStandardMaterial({color:0xe4e2d9,roughness:.88});
-  const stoneEdge=new THREE.MeshStandardMaterial({color:0xb9b7af,roughness:.82});
-  const blueTile=new THREE.MeshStandardMaterial({color:0x245aa6,roughness:.65});
+  const stone=new THREE.MeshStandardMaterial({color:0xe8e7df,roughness:.9});
+  const stoneSide=new THREE.MeshStandardMaterial({color:0xd0cec5,roughness:.86});
+  const blueTile=new THREE.MeshStandardMaterial({color:0x245da8,roughness:.58});
   function furnitureMesh(geo,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;furnitureGroup.add(m);return m;}
-  // Thick square stone tabletop, with the playable board inset flush into its center.
-  furnitureMesh(new THREE.BoxGeometry(10.9,.42,10.9),stone,0,-.59,0);
-  furnitureMesh(new THREE.BoxGeometry(10.96,.10,10.96),stoneEdge,0,-.82,0);
-  // Broad central sculptural pedestal and splayed feet, echoing the cast-stone table base.
-  furnitureMesh(new THREE.BoxGeometry(.62,1.2,.72),stone,0,-1.43,0);
-  furnitureMesh(new THREE.BoxGeometry(2.35,.22,1.05),stone,0,-2.08,0,1,1,1);
-  furnitureMesh(new THREE.BoxGeometry(1.85,.20,2.0),stone,0,-2.08,0);
-  // Blue perimeter inlay around the chessboard.
-  for(const [x,z,sx,sz] of [[0,-4.72,9.55,.075],[0,4.72,9.55,.075],[-4.72,0,.075,9.55],[4.72,0,.075,9.55]])
-    furnitureMesh(new THREE.BoxGeometry(sx,.018,sz),blueTile,x,-.365,z);
-  // Two long white stone benches flanking the table, as in the reference photo.
-  for(const side of [-1,1]){
-    const x=side*6.45;
-    furnitureMesh(new THREE.BoxGeometry(1.35,.34,8.9),stone,x,.15,0);
-    furnitureMesh(new THREE.BoxGeometry(1.35,.22,8.9),stoneEdge,x,-.04,0);
-    for(const z of [-3.65,3.65]){
-      furnitureMesh(new THREE.BoxGeometry(.42,1.05,.48),stone,x,.68,z);
-      furnitureMesh(new THREE.BoxGeometry(.58,.18,.62),stone,x,.12,z);
-    }
+  function roundedSlab(w,h,d,r,mat,x,y,z){
+    const shape=new THREE.Shape();shape.moveTo(-w/2+r,-d/2);shape.lineTo(w/2-r,-d/2);shape.quadraticCurveTo(w/2,-d/2,w/2,-d/2+r);shape.lineTo(w/2,d/2-r);shape.quadraticCurveTo(w/2,d/2,w/2-r,d/2);shape.lineTo(-w/2+r,d/2);shape.quadraticCurveTo(-w/2,d/2,-w/2,d/2-r);shape.lineTo(-w/2,-d/2+r);shape.quadraticCurveTo(-w/2,-d/2,-w/2+r,-d/2);
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.045,curveSegments:8});geo.rotateX(-Math.PI/2);return furnitureMesh(geo,mat,x,y,z);
   }
-
-  const overlayGroup = new THREE.Group(); scene.add(overlayGroup);
-  const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2();
-  const squareMeshes=[]; const squareMap=new Map();
-  let selectedSquare=null, legalTargets=[], lastMove=null, flipped=false, mode='ai', humanColor='w';
-  let aiThinking=false, gameFinished=false, soundOn=true, chosenTime=600, increment=0, whiteTime=600, blackTime=600, activeClock='w', clockStarted=false, clockTimer=null, pendingPromotion=null;
-  let historyClock=[];
-  const styleProfiles={
-    carlsen:{name:'Magnus Carlsen',tag:'thực dụng · chuyển hóa ưu thế',space:1.08,aggression:1.03,king:1.22,endgame:1.48,development:1.0,material:1.15,mobility:1.08},
-    kasparov:{name:'Garry Kasparov',tag:'tấn công · chủ động',space:1.22,aggression:1.45,king:.88,endgame:.95,development:1.22,material:1.05,mobility:1.2},
-    tal:{name:'Mikhail Tal',tag:'chiến thuật · mạo hiểm',space:1.16,aggression:1.62,king:.72,endgame:.92,development:1.18,material:.95,mobility:1.18},
-    karpov:{name:'Anatoly Karpov',tag:'vị trí · kiểm soát',space:1.45,aggression:.92,king:1.35,endgame:1.2,development:1.12,material:1.12,mobility:1.12},
-    fischer:{name:'Bobby Fischer',tag:'nguyên tắc · chính xác',space:1.28,aggression:1.08,king:1.12,endgame:1.16,development:1.2,material:1.2,mobility:1.12},
-    capablanca:{name:'José Capablanca',tag:'đơn giản hóa · tàn cuộc',space:1.12,aggression:.9,king:1.2,endgame:1.55,development:1.05,material:1.13,mobility:1.02},
-    polgar:{name:'Judit Polgár',tag:'chủ động · tấn công',space:1.18,aggression:1.48,king:.9,endgame:1.0,development:1.18,material:1.03,mobility:1.23}
-  };
-  const pieceValues={p:100,n:320,b:335,r:500,q:900,k:20000};
-  const themeMap={classic:{light:0xe8d7b5,dark:0x876142,edge:0x59412a},emerald:{light:0xc5d6bb,dark:0x3f705d,edge:0x244737},midnight:{light:0x9eafc4,dark:0x344a69,edge:0x1b2b42}};
-  let currentTheme='classic';
-
-  function squarePosition(square){const f=square.charCodeAt(0)-97, r=Number(square[1]); return {x:f-3.5,z:4.5-r};}
+  // Broad rectangular tabletop, with the chessboard inset nearly flush into the stone.
+  roundedSlab(11.0,.42,11.0,.18,stone,0,-.61,0);
+  roundedSlab(10.96,.12,10.96,.18,stoneSide,0,-.83,0);
+  // Sculptural flared pedestal and curved cross-foot, rather than a plain box column.
+  const pedestalProfile=[new THREE.Vector2(.0,0),new THREE.Vector2(.95,0),new THREE.Vector2(.78,.22),new THREE.Vector2(.48,.48),new THREE.Vector2(.36,.95),new THREE.Vector2(.42,1.28),new THREE.Vector2(.72,1.48),new THREE.Vector2(.0,1.48)];
+  const pedestalGeo=new THREE.LatheGeometry(pedestalProfile,40);furnitureMesh(pedestalGeo,stone,0,-2.18,0);
+  const footShape=new THREE.Shape();footShape.moveTo(-1.45,-.28);footShape.quadraticCurveTo(-1.65,-.05,-1.22,.12);footShape.quadraticCurveTo(-.75,.34,-.52,.48);footShape.lineTo(.52,.48);footShape.quadraticCurveTo(.75,.34,1.22,.12);footShape.quadraticCurveTo(1.65,-.05,1.45,-.28);footShape.quadraticCurveTo(1.25,-.48,.9,-.4);footShape.lineTo(-.9,-.4);footShape.quadraticCurveTo(-1.25,-.48,-1.45,-.28);
+  const footGeo=new THREE.ExtrudeGeometry(footShape,{depth:.28,bevelEnabled:true,bevelSegments:3,bevelSize:.07,bevelThickness:.06});footGeo.rotateX(-Math.PI/2);furnitureMesh(footGeo,stone,0,-2.18,0);
+  // Blue chessboard border inlay.
+  for(const [x,z,sx,sz] of [[0,-4.72,9.55,.075],[0,4.72,9.55,.075],[-4.72,0,.075,9.55],[4.72,0,.075,9.55]])furnitureMesh(new THREE.BoxGeometry(sx,.018,sz),blueTile,x,-.365,z);
+  // Two long benches. Each has a thick rounded seat, curved arch legs and a gently reclined backrest.
+  for(const side of [-1,1]){
+    const x=side*6.35;
+    roundedSlab(1.55,.34,9.5,.2,stone,x,.02,0);
+    roundedSlab(1.5,.12,9.45,.18,stoneSide,x,-.13,0);
+    for(const z of [-3.55,3.55]){
+      const legShape=new THREE.Shape();legShape.moveTo(-.48,0);legShape.quadraticCurveTo(-.56,.18,-.38,.38);legShape.lineTo(-.22,.78);legShape.quadraticCurveTo(0,.98,.22,.78);legShape.lineTo(.4,.38);legShape.quadraticCurveTo(.56,.18,.48,0);legShape.lineTo(.22,0);legShape.lineTo(.08,.36);legShape.quadraticCurveTo(0,.49,-.08,.36);legShape.lineTo(-.22,0);
+      const lg=new THREE.ExtrudeGeometry(legShape,{depth:.22,bevelEnabled:true,bevelSegments:2,bevelSize:.035,bevelThickness:.03});lg.rotateY(Math.PI/2);furnitureMesh(lg,stone,x-side*.18,-.02,z);
+    }
+    // Curved backrest panel on the outer edge, leaving the inner edge open toward the chessboard.
+    const backShape=new THREE.Shape();backShape.moveTo(-4.55,0);backShape.quadraticCurveTo(-4.8,.05,-4.8,.32);backShape.lineTo(-4.8,1.25);backShape.quadraticCurveTo(-4.8,1.48,-4.55,1.5);backShape.lineTo(4.55,1.5);backShape.quadraticCurveTo(4.8,1.48,4.8,1.25);backShape.lineTo(4.8,.32);backShape.quadraticCurveTo(4.8,.05,4.55,0);backShape.closePath();
+    const backGeo=new THREE.ExtrudeGeometry(backShape,{depth:.18,bevelEnabled:true,bevelSegments:3,bevelSize:.06,bevelThickness:.05});backGeo.rotateY(Math.PI/2);
+    furnitureMesh(backGeo,stone,x+side*.79,.42,0);
+  }
   function makeBoard(){
     const t=themeMap[currentTheme];
     const base=new THREE.Mesh(new THREE.BoxGeometry(8.45,.34,8.45),new THREE.MeshStandardMaterial({color:t.edge,metalness:.42,roughness:.36}));base.position.y=-.2;base.receiveShadow=true;base.castShadow=true;boardGroup.add(base);
@@ -231,8 +218,8 @@
   function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2300);}
   function playSound(kind='move'){if(!soundOn)return;try{const ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const now=ctx.currentTime;const master=ctx.createGain();master.gain.setValueAtTime(.82,now);master.connect(ctx.destination);const thump=ctx.createOscillator(),tg=ctx.createGain();thump.type='sine';thump.frequency.setValueAtTime(kind==='capture'?105:kind==='check'?175:135,now);thump.frequency.exponentialRampToValueAtTime(48,now+.13);tg.gain.setValueAtTime(.0001,now);tg.gain.exponentialRampToValueAtTime(kind==='capture'?.78:.58,now+.008);tg.gain.exponentialRampToValueAtTime(.0001,now+.19);thump.connect(tg);tg.connect(master);thump.start(now);thump.stop(now+.2);const n=Math.floor(ctx.sampleRate*.16),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=buf;filter.type='lowpass';filter.frequency.value=kind==='capture'?1800:1250;ng.gain.setValueAtTime(kind==='capture'?.48:.32,now);ng.gain.exponentialRampToValueAtTime(.0001,now+.12);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(now);const click=ctx.createOscillator(),cg=ctx.createGain();click.type='triangle';click.frequency.setValueAtTime(kind==='check'?740:kind==='capture'?520:620,now);cg.gain.setValueAtTime(.0001,now);cg.gain.exponentialRampToValueAtTime(.16,now+.003);cg.gain.exponentialRampToValueAtTime(.0001,now+.055);click.connect(cg);cg.connect(master);click.start(now);click.stop(now+.06);setTimeout(()=>ctx.close(),300);}catch(e){}}
   // Full-size anime-inspired seated opponents placed in the 3D arena, facing each other across the board.
-  function createArenaPlayer({z,front,coatColor,hairColor,skinColor,accentColor}){
-    const root=new THREE.Group();root.position.set(0,0,z);root.scale.setScalar(1.08);root.rotation.y=front?0:Math.PI;scene.add(root);
+  function createArenaPlayer({x,z,rotation,coatColor,hairColor,skinColor,accentColor}){
+    const root=new THREE.Group();root.position.set(x,-.34,z);root.scale.setScalar(.72);root.rotation.y=rotation;scene.add(root);
     const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
     const coat=mat(coatColor),hair=mat(hairColor,.9),skin=mat(skinColor,.78),dark=mat(0x171b24,.86),accent=mat(accentColor,.38,.35),shoe=mat(0x171a20,.55);
     const add=(geo,m,x,y,zz,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,zz);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;root.add(o);return o;};
@@ -276,8 +263,8 @@
     add(new THREE.BoxGeometry(.38,.09,.045),accent,0,2.23,.31);
     return root;
   }
-  const arenaOpponent=createArenaPlayer({z:-6.55,front:true,coatColor:0x283c59,hairColor:0x211b27,skinColor:0xd6a184,accentColor:0xc6a46b});
-  const arenaPlayer=createArenaPlayer({z:6.55,front:false,coatColor:0x292b35,hairColor:0x161820,skinColor:0xe0b08f,accentColor:0x8ea6c8});
+  const arenaOpponent=createArenaPlayer({x:6.35,z:0,rotation:-Math.PI/2,coatColor:0x283c59,hairColor:0x211b27,skinColor:0xd6a184,accentColor:0xc6a46b});
+  const arenaPlayer=createArenaPlayer({x:-6.35,z:0,rotation:Math.PI/2,coatColor:0x292b35,hairColor:0x161820,skinColor:0xe0b08f,accentColor:0x8ea6c8});
   // Portrait thumbnails are no longer needed; the characters now live in the shared 3D arena.
   document.querySelectorAll('.avatar-stage').forEach(el=>el.style.display='none');
   function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
